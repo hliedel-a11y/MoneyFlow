@@ -1,4 +1,4 @@
-
+from src.reports import monthly_summary
 from src.database import initialize_database
 from src.accounts import create_account, view_accounts
 from src.transactions import deposit, withdraw, transfer, transaction_history
@@ -56,7 +56,9 @@ def main():
                 transaction_history(account_id)
 
             elif choice == "7":
-                print("Monthly summary coming soon!")
+                year = int(input("Enter year (YYYY): "))
+                month = int(input("Enter month (1-12): "))
+                monthly_summary(year, month)
 
             elif choice == "8":
                 print("Thank you for using MoneyFlow!")

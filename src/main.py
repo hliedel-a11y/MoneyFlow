@@ -1,6 +1,10 @@
 
+from src.database import initialize_database
+from src.accounts import create_account, view_accounts
+
+
 def display_menu():
-    print("================================")
+    print("\n================================")
     print("       MONEYFLOW TRACKER")
     print("================================")
     print("1. View Accounts")
@@ -11,34 +15,38 @@ def display_menu():
     print("6. Transaction History")
     print("7. Monthly Summary")
     print("8. Exit")
+    print("================================")
 
 
 def main():
+    initialize_database()
+
     while True:
         display_menu()
 
         choice = input("Select an option: ")
 
         if choice == "1":
-            print("View Accounts selected.")
+            view_accounts()
 
         elif choice == "2":
-            print("Create Account selected.")
+            name = input("Enter account name: ")
+            create_account(name)
 
         elif choice == "3":
-            print("Deposit Money selected.")
+            print("Deposit functionality coming soon!")
 
         elif choice == "4":
-            print("Withdraw Money selected.")
+            print("Withdrawal functionality coming soon!")
 
         elif choice == "5":
-            print("Transfer Money selected.")
+            print("Transfer functionality coming soon!")
 
         elif choice == "6":
-            print("Transaction History selected.")
+            print("Transaction history coming soon!")
 
         elif choice == "7":
-            print("Monthly Summary selected.")
+            print("Monthly summary coming soon!")
 
         elif choice == "8":
             print("Thank you for using MoneyFlow!")

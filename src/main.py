@@ -1,29 +1,53 @@
-print("================================")
-print("       MONEYFLOW TRACKER")
-print("================================")
 
-print("1. View Accounts")
-print("2. Create Account")
-print("3. Deposit Money")
-print("4. Withdraw Money")
-print("5. Transfer Money")
-print("6. Transaction History")
-print("7. Monthly Summary")
-print("8. Exit")
+def display_menu():
+    print("================================")
+    print("       MONEYFLOW TRACKER")
+    print("================================")
+    print("1. View Accounts")
+    print("2. Create Account")
+    print("3. Deposit Money")
+    print("4. Withdraw Money")
+    print("5. Transfer Money")
+    print("6. Transaction History")
+    print("7. Monthly Summary")
+    print("8. Exit")
 
-choice = input("Select an option: ")
 
-print("You selected:", choice)
-print("       MONEYFLOW TRACKER")
-print("================================")
+def main():
+    while True:
+        display_menu()
 
-print("1. View Accounts")
-print("2. Create Account")
-print("3. Deposit Money")
-print("4. Withdraw Money")
-print("5. Transfer Money")
-print("6. Transaction History")
-print("7. Monthly Summary")
-print("8. Exit")
+        choice = input("Select an option: ")
 
-print("Select an option:")
+        if choice == "1":
+            print("View Accounts selected.")
+
+        elif choice == "2":
+            print("Create Account selected.")
+
+        elif choice == "3":
+            print("Deposit Money selected.")
+
+        elif choice == "4":
+            print("Withdraw Money selected.")
+
+        elif choice == "5":
+            print("Transfer Money selected.")
+
+        elif choice == "6":
+            print("Transaction History selected.")
+
+        elif choice == "7":
+            print("Monthly Summary selected.")
+
+        elif choice == "8":
+            print("Thank you for using MoneyFlow!")
+            break
+
+        else:
+            print("Invalid option. Please try again.")
+
+
+if __name__ == "__main__":
+    main()
+

@@ -1,6 +1,7 @@
 
 from src.database import initialize_database
 from src.accounts import create_account, view_accounts
+from src.transactions import deposit, withdraw, transfer, transaction_history
 
 
 def display_menu():
@@ -26,34 +27,46 @@ def main():
 
         choice = input("Select an option: ")
 
-        if choice == "1":
-            view_accounts()
+        try:
+            if choice == "1":
+                view_accounts()
 
-        elif choice == "2":
-            name = input("Enter account name: ")
-            create_account(name)
+            elif choice == "2":
+                name = input("Enter account name: ")
+                create_account(name)
 
-        elif choice == "3":
-            print("Deposit functionality coming soon!")
+            elif choice == "3":
+                account_id = int(input("Enter account ID: "))
+                amount = float(input("Enter deposit amount: "))
+                deposit(account_id, amount)
 
-        elif choice == "4":
-            print("Withdrawal functionality coming soon!")
+            elif choice == "4":
+                account_id = int(input("Enter account ID: "))
+                amount = float(input("Enter withdrawal amount: "))
+                withdraw(account_id, amount)
 
-        elif choice == "5":
-            print("Transfer functionality coming soon!")
+            elif choice == "5":
+                from_account = int(input("Enter source account ID: "))
+                to_account = int(input("Enter destination account ID: "))
+                amount = float(input("Enter transfer amount: "))
+                transfer(from_account, to_account, amount)
 
-        elif choice == "6":
-            print("Transaction history coming soon!")
+            elif choice == "6":
+                account_id = int(input("Enter account ID: "))
+                transaction_history(account_id)
 
-        elif choice == "7":
-            print("Monthly summary coming soon!")
+            elif choice == "7":
+                print("Monthly summary coming soon!")
 
-        elif choice == "8":
-            print("Thank you for using MoneyFlow!")
-            break
+            elif choice == "8":
+                print("Thank you for using MoneyFlow!")
+                break
 
-        else:
-            print("Invalid option. Please try again.")
+            else:
+                print("Invalid option. Please try again.")
+
+        except ValueError:
+            print("Invalid input. Please enter a valid number.")
 
 
 if __name__ == "__main__":

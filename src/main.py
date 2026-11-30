@@ -1,3 +1,4 @@
+from src.transactions import transaction_history
 from src.reports import monthly_summary
 from src.database import initialize_database
 from src.accounts import create_account, view_accounts

@@ -1,217 +1,246 @@
 
 import math
-import sqlite3
 from datetime import datetime
 
 from src.database import get_connection
 
 
 def deposit(account_id, amount):
-    if not math.isfinite(amount) or amount <= 0:
-        print("Deposit amount must be greater than zero.")
-        return
+    """Add money to an account."""
+
+    if not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount <= 0:
+        print("Error: Deposit amount must be positive.")
+        return False
 
     connection = get_connection()
 
     try:
-        with connection:
-            cursor = connection.cursor()
+        cursor = connection.cursor()
 
-            cursor.execute(
-                "SELECT balance FROM accounts WHERE id = ?",
-                (account_id,)
-            )
+        cursor.execute(
+            "SELECT id FROM accounts WHERE id = ?",
+            (account_id,)
+        )
 
-            account = cursor.fetchone()
+        if cursor.fetchone() is None:
+            print("Error: Account does not exist.")
+            return False
 
-            if account is None:
-                print("Account not found.")
-                return
+        cursor.execute(
+            "UPDATE accounts SET balance = balance + ? WHERE id = ?",
+            (amount, account_id)
+        )
 
-            new_balance = round(account[0] + amount, 2)
-
-            cursor.execute(
-                "UPDATE accounts SET balance = ? WHERE id = ?",
-                (new_balance, account_id)
-            )
-
-            cursor.execute("""
-                INSERT INTO transactions
-                (account_id, transaction_type, amount, date, description)
-                VALUES (?, ?, ?, ?, ?)
-            """, (
+        cursor.execute(
+            """
+            INSERT INTO transactions
+            (account_id, transaction_type, amount, date, description)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
                 account_id,
                 "deposit",
                 amount,
                 datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "Money deposited"
-            ))
+                "Deposit"
+            )
+        )
 
-        print(f"Successfully deposited ${amount:.2f}.")
+        connection.commit()
+        print("Deposit completed successfully!")
+        return True
 
-    except sqlite3.Error as error:
-        print(f"Database error: {error}")
+    except Exception:
+        connection.rollback()
+        raise
 
     finally:
         connection.close()
 
 
 def withdraw(account_id, amount):
-    if not math.isfinite(amount) or amount <= 0:
-        print("Withdrawal amount must be greater than zero.")
-        return
+    """Remove money from an account."""
+
+    if not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount <= 0:
+        print("Error: Withdrawal amount must be positive.")
+        return False
 
     connection = get_connection()
 
     try:
-        with connection:
-            cursor = connection.cursor()
+        cursor = connection.cursor()
 
-            cursor.execute(
-                "SELECT balance FROM accounts WHERE id = ?",
-                (account_id,)
-            )
+        cursor.execute(
+            "SELECT balance FROM accounts WHERE id = ?",
+            (account_id,)
+        )
 
-            account = cursor.fetchone()
+        account = cursor.fetchone()
 
-            if account is None:
-                print("Account not found.")
-                return
+        if account is None:
+            print("Error: Account does not exist.")
+            return False
 
-            if amount > account[0]:
-                print("Insufficient funds.")
-                return
+        if account[0] < amount:
+            print("Error: Insufficient funds.")
+            return False
 
-            new_balance = round(account[0] - amount, 2)
+        cursor.execute(
+            "UPDATE accounts SET balance = balance - ? WHERE id = ?",
+            (amount, account_id)
+        )
 
-            cursor.execute(
-                "UPDATE accounts SET balance = ? WHERE id = ?",
-                (new_balance, account_id)
-            )
-
-            cursor.execute("""
-                INSERT INTO transactions
-                (account_id, transaction_type, amount, date, description)
-                VALUES (?, ?, ?, ?, ?)
-            """, (
+        cursor.execute(
+            """
+            INSERT INTO transactions
+            (account_id, transaction_type, amount, date, description)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
                 account_id,
                 "withdrawal",
                 amount,
                 datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "Money withdrawn"
-            ))
+                "Withdrawal"
+            )
+        )
 
-        print(f"Successfully withdrew ${amount:.2f}.")
+        connection.commit()
+        print("Withdrawal completed successfully!")
+        return True
 
-    except sqlite3.Error as error:
-        print(f"Database error: {error}")
+    except Exception:
+        connection.rollback()
+        raise
 
     finally:
         connection.close()
 
 
 def transfer(from_account, to_account, amount):
-    if from_account == to_account:
-        print("You cannot transfer money to the same account.")
-        return
+    """Transfer money between two accounts."""
 
-    if not math.isfinite(amount) or amount <= 0:
-        print("Transfer amount must be greater than zero.")
-        return
+    if from_account == to_account:
+        print("Error: Cannot transfer money to the same account.")
+        return False
+
+    if not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount <= 0:
+        print("Error: Transfer amount must be positive.")
+        return False
 
     connection = get_connection()
 
     try:
-        with connection:
-            cursor = connection.cursor()
+        cursor = connection.cursor()
 
-            cursor.execute(
-                "SELECT balance FROM accounts WHERE id = ?",
-                (from_account,)
-            )
-            source = cursor.fetchone()
+        # Check source account
+        cursor.execute(
+            "SELECT balance FROM accounts WHERE id = ?",
+            (from_account,)
+        )
 
-            cursor.execute(
-                "SELECT balance FROM accounts WHERE id = ?",
-                (to_account,)
-            )
-            destination = cursor.fetchone()
+        source = cursor.fetchone()
 
-            if source is None or destination is None:
-                print("One or both accounts could not be found.")
-                return
+        # Check destination account
+        cursor.execute(
+            "SELECT id FROM accounts WHERE id = ?",
+            (to_account,)
+        )
 
-            if amount > source[0]:
-                print("Insufficient funds.")
-                return
+        destination = cursor.fetchone()
 
-            cursor.execute(
-                "UPDATE accounts SET balance = ? WHERE id = ?",
-                (round(source[0] - amount, 2), from_account)
-            )
+        if source is None or destination is None:
+            print("Error: One or both accounts do not exist.")
+            return False
 
-            cursor.execute(
-                "UPDATE accounts SET balance = ? WHERE id = ?",
-                (round(destination[0] + amount, 2), to_account)
-            )
+        if source[0] < amount:
+            print("Error: Insufficient funds.")
+            return False
 
-            transaction_date = datetime.now().strftime(
-                "%Y-%m-%d %H:%M:%S"
-            )
+        # Remove money from source account
+        cursor.execute(
+            "UPDATE accounts SET balance = balance - ? WHERE id = ?",
+            (amount, from_account)
+        )
 
-            cursor.execute("""
-                INSERT INTO transactions
-                (account_id, transaction_type, amount, date, description)
-                VALUES (?, ?, ?, ?, ?)
-            """, (
+        # Add money to destination account
+        cursor.execute(
+            "UPDATE accounts SET balance = balance + ? WHERE id = ?",
+            (amount, to_account)
+        )
+
+        date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        # Record outgoing transfer
+        cursor.execute(
+            """
+            INSERT INTO transactions
+            (account_id, transaction_type, amount, date, description)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
                 from_account,
                 "transfer_out",
                 amount,
-                transaction_date,
+                date,
                 f"Transfer to account {to_account}"
-            ))
+            )
+        )
 
-            cursor.execute("""
-                INSERT INTO transactions
-                (account_id, transaction_type, amount, date, description)
-                VALUES (?, ?, ?, ?, ?)
-            """, (
+        # Record incoming transfer
+        cursor.execute(
+            """
+            INSERT INTO transactions
+            (account_id, transaction_type, amount, date, description)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
                 to_account,
                 "transfer_in",
                 amount,
-                transaction_date,
+                date,
                 f"Transfer from account {from_account}"
-            ))
+            )
+        )
 
-        print(f"Successfully transferred ${amount:.2f}.")
+        connection.commit()
+        print("Transfer completed successfully!")
+        return True
 
-    except sqlite3.Error as error:
-        print(f"Database error: {error}")
+    except Exception:
+        connection.rollback()
+        raise
 
     finally:
         connection.close()
 
 
 def transaction_history(account_id):
+    """Display the transaction history for an account."""
+
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT transaction_type, amount, date, description
             FROM transactions
             WHERE account_id = ?
-            ORDER BY date DESC, id DESC
-        """, (account_id,))
+            ORDER BY id DESC
+            """,
+            (account_id,)
+        )
 
         transactions = cursor.fetchall()
 
         if not transactions:
-            print("No transactions found for this account.")
-            return
+            print("No transactions found.")
+            return []
 
-        print("\n========== TRANSACTION HISTORY ==========")
+        print("\nTransaction History")
+        print("-----------------------------")
 
         for transaction in transactions:
             transaction_type, amount, date, description = transaction
@@ -220,10 +249,9 @@ def transaction_history(account_id):
             print(f"Amount: ${amount:.2f}")
             print(f"Date: {date}")
             print(f"Description: {description}")
-            print("----------------------------------------")
+            print("-----------------------------")
 
-    except sqlite3.Error as error:
-        print(f"Database error: {error}")
+        return transactions
 
     finally:
         connection.close()

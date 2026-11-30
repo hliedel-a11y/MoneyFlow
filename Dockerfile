@@ -3,6 +3,11 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-COPY src/ ./src/
+COPY src/ /app/src/
 
-CMD ["python", "src/main.py"]
+RUN touch /app/src/__init__.py
+RUN mkdir -p /app/data
+
+ENV PYTHONPATH=/app
+
+CMD ["python", "-m", "src.main"]
